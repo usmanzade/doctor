@@ -8,17 +8,17 @@
       year: '2021',
       items: [
         {
-          title: 'Ошибки и алгоритмы обнаружения дополнительных корневых каналов',
+          title: 'Ошибки и алгоритмы обнаружения дополнительных корневых каналов',
           author: 'Ирина Завьялова',
         },
-        { title: 'Особенности изоляции при сильно разрушенных зубах', author: 'Иван Казадаев' },
+        { title: 'Особенности изоляции при сильно разрушенных зубах', author: 'Иван Казадаев' },
         { title: 'Керамические реставрации', author: 'Багир Мехтиев' },
         { title: 'Дентальная фотография', author: 'Андрей Швецов' },
         {
-          title: 'Важность точного воспроизведения в прямой реставрации фронтальной группы зубов',
+          title: 'Важность точного воспроизведения в прямой реставрации фронтальной группы зубов',
           author: 'Мария Бессонова',
         },
-        { title: 'Удаление зубов: просто о сложном', author: 'Дадаш Омаров' },
+        { title: 'Удаление зубов: просто о сложном', author: 'Дадаш Омаров' },
         { title: 'Антисептическая обработка каналов', author: 'Андрей Афанютин' },
       ],
     },
@@ -30,10 +30,10 @@
             'Современные решения для эффективного выполнения реставрации зубов после эндодонтического лечения',
           author: 'Евгения Дорофеева',
         },
-        { title: 'Керамические виниры: от планирования до фиксации', author: 'Артур Лукьяненко' },
-        { title: 'Открытый синус-лифтинг без графта', author: 'Роман Юркевич' },
+        { title: 'Керамические виниры: от планирования до фиксации', author: 'Артур Лукьяненко' },
+        { title: 'Открытый синус-лифтинг без графта', author: 'Роман Юркевич' },
         {
-          title: 'Различные методы устранения рецессий десны в области зубов',
+          title: 'Различные методы устранения рецессий десны в области зубов',
           author: 'Максим Лебедев',
         },
         { title: 'Пародонтальная карта', author: 'Раиса Обухова' },
@@ -45,18 +45,18 @@
         { title: 'Протоколы костных аугментаций', author: 'Татьяна Ковалёва' },
         { title: 'Направленная костная регенерация', author: 'Дильмурат Мирбакиев' },
         { title: 'День INIBSA', author: 'Татьяна Бояркина' },
-        { title: 'Цифровая окклюзия и сплит-терапия', author: 'Пулат Кучкаров' },
+        { title: 'Цифровая окклюзия и сплит-терапия', author: 'Пулат Кучкаров' },
       ],
     },
     {
       year: '2024',
       items: [
         {
-          title: 'Цифровое планирование. От фотографии до примерки mock-up',
+          title: 'Цифровое планирование. От фотографии до примерки mock-up',
           author: 'Bend Stomatology',
         },
-        { title: 'Ключи к успешной эндодонтии', author: 'Юлия Матухна' },
-        { title: 'Выдвигать или не выдвигать', author: 'Владимир Косолапов' },
+        { title: 'Ключи к успешной эндодонтии', author: 'Юлия Матухна' },
+        { title: 'Выдвигать или не выдвигать', author: 'Владимир Косолапов' },
         { title: 'День Ivoclar', author: 'Алексей Бошмаков' },
       ],
     },
@@ -64,7 +64,7 @@
       year: '2025',
       items: [
         { title: 'Эволюция дизайна препарирования', author: 'Константин Верзилов' },
-        { title: 'Базовый курс по имплантации', author: 'Александр Пагалин' },
+        { title: 'Базовый курс по имплантации', author: 'Александр Пагалин' },
       ],
     },
   ];
@@ -98,7 +98,8 @@
   function splitIntoWords() {
     return $$('.word-light').flatMap((element) => {
       element.innerHTML = element.textContent
-        .split(' ')
+        .trim()
+        .split(/[ \t\r\n]+/)
         .map((word) => `<span class="word">${word}</span>`)
         .join(' ');
       return $$('.word', element);
@@ -200,6 +201,9 @@
   function initLightbox({ scroller, wasDragged }) {
     const lightbox = document.createElement('div');
     lightbox.id = 'lightbox';
+    lightbox.setAttribute('role', 'dialog');
+    lightbox.setAttribute('aria-modal', 'true');
+    lightbox.setAttribute('aria-label', 'Просмотр фотографии');
     lightbox.innerHTML = `
       <button class="lightbox-close" aria-label="Закрыть">×</button>
       <button class="lightbox-prev" aria-label="Назад">←</button>
@@ -211,9 +215,13 @@
     const figures = $$('figure', scroller);
     const picture = $('img', lightbox);
     const caption = $('p', lightbox);
+    const buttons = $$('button', lightbox);
     let index = 0;
+    let opener = null;
 
+    const isOpen = () => lightbox.classList.contains('is-active');
     const open = (nextIndex) => {
+      if (!isOpen()) opener = document.activeElement;
       index = (nextIndex + figures.length) % figures.length;
       const source = $('img', figures[index]);
       picture.src = source.getAttribute('src');
@@ -221,11 +229,23 @@
       caption.textContent = $('figcaption', figures[index]).textContent;
       lightbox.classList.add('is-active');
       document.body.style.overflow = 'hidden';
+      if (!lightbox.contains(document.activeElement)) buttons[0].focus({ preventScroll: true });
     };
     const close = () => {
       lightbox.classList.remove('is-active');
       document.body.style.overflow = '';
+      opener?.focus({ preventScroll: true });
     };
+
+    figures.forEach((figure, figureIndex) => {
+      figure.tabIndex = 0;
+      figure.setAttribute('aria-haspopup', 'dialog');
+      figure.addEventListener('keydown', (event) => {
+        if (event.key !== 'Enter' && event.key !== ' ') return;
+        event.preventDefault();
+        open(figureIndex);
+      });
+    });
 
     scroller.addEventListener('click', (event) => {
       if (wasDragged()) return;
@@ -240,7 +260,13 @@
       else if (classList.contains('lightbox-next')) open(index + 1);
     });
     addEventListener('keydown', (event) => {
-      if (!lightbox.classList.contains('is-active')) return;
+      if (!isOpen()) return;
+      if (event.key === 'Tab') {
+        event.preventDefault();
+        const step = event.shiftKey ? -1 : 1;
+        const current = buttons.indexOf(document.activeElement);
+        buttons[(current + step + buttons.length) % buttons.length].focus();
+      }
       if (event.key === 'Escape') close();
       if (event.key === 'ArrowLeft') open(index - 1);
       if (event.key === 'ArrowRight') open(index + 1);
@@ -262,6 +288,12 @@
         if (Math.abs(target - current) > 0.05) requestAnimationFrame(animate);
         else isAnimating = false;
       };
+      let demoTimers = [];
+      const stopDemo = () => {
+        demoTimers.forEach(clearTimeout);
+        demoTimers = [];
+      };
+
       const setPosition = (percent) => {
         target = clamp(percent, 0, 100);
         input.value = target;
@@ -275,8 +307,19 @@
         setPosition(((event.clientX - box.left) / box.width) * 100);
       };
 
-      input.addEventListener('input', () => setPosition(Number(input.value)));
+      input.addEventListener('input', () => {
+        stopDemo();
+        setPosition(Number(input.value));
+      });
+      input.addEventListener('keydown', (event) => {
+        const step = { ArrowLeft: -5, ArrowDown: -5, ArrowRight: 5, ArrowUp: 5 }[event.key];
+        if (step === undefined) return;
+        event.preventDefault();
+        stopDemo();
+        setPosition(Number(input.value) + step);
+      });
       frame.addEventListener('pointerdown', (event) => {
+        stopDemo();
         isDragging = true;
         frame.setPointerCapture(event.pointerId);
         followPointer(event);
@@ -293,9 +336,11 @@
           if (!entries[0].isIntersecting) return;
           observer.disconnect();
           if (prefersReducedMotion) return;
-          setTimeout(() => setPosition(84), 500);
-          setTimeout(() => setPosition(18), 1300);
-          setTimeout(() => setPosition(50), 2100);
+          demoTimers = [
+            setTimeout(() => setPosition(84), 500),
+            setTimeout(() => setPosition(18), 1300),
+            setTimeout(() => setPosition(50), 2100),
+          ];
         },
         { threshold: 0.6 },
       ).observe(frame);
@@ -416,25 +461,30 @@
     let glowY = innerHeight / 2;
     let targetX = glowX;
     let targetY = glowY;
+    let isFollowing = false;
+
+    const followCursor = () => {
+      glowX += (targetX - glowX) * 0.08;
+      glowY += (targetY - glowY) * 0.08;
+      glow.style.transform = `translate3d(${glowX}px, ${glowY}px, 0)`;
+      isFollowing = Math.abs(targetX - glowX) + Math.abs(targetY - glowY) > 0.5;
+      if (isFollowing) requestAnimationFrame(followCursor);
+    };
 
     addEventListener(
       'pointermove',
       (event) => {
+        if (event.pointerType !== 'mouse') return;
         targetX = event.clientX;
         targetY = event.clientY;
         hero.style.setProperty('--mouse-x', (event.clientX / innerWidth - 0.5).toFixed(3));
+        if (isFollowing || prefersReducedMotion) return;
+        isFollowing = true;
+        requestAnimationFrame(followCursor);
       },
       { passive: true },
     );
-    if (!prefersReducedMotion) {
-      const followCursor = () => {
-        glowX += (targetX - glowX) * 0.08;
-        glowY += (targetY - glowY) * 0.08;
-        glow.style.transform = `translate3d(${glowX}px, ${glowY}px, 0)`;
-        requestAnimationFrame(followCursor);
-      };
-      followCursor();
-    }
+    if (!prefersReducedMotion) followCursor();
 
     $$('.magnetic').forEach((button) => {
       button.addEventListener('pointermove', (event) => {
@@ -450,107 +500,6 @@
     });
   }
 
-  function initHalftone() {
-    const canvas = $('#halftone-canvas');
-    const card = canvas.parentNode;
-    const source = new Image();
-    const pointer = { x: -999, y: -999 };
-    const REPEL_RADIUS = 130;
-    const DOT_COLOR = '#eadfcb';
-    let context;
-    let ratio;
-    let dots = [];
-    let isVisible = false;
-    let time = 0;
-
-    const buildDots = () => {
-      const box = canvas.getBoundingClientRect();
-      ratio = Math.min(devicePixelRatio || 1, 2);
-      canvas.width = box.width * ratio;
-      canvas.height = box.height * ratio;
-      const spacing = Math.max(6, Math.round(canvas.width / 150));
-      const columns = Math.ceil(canvas.width / spacing);
-      const rows = Math.ceil(canvas.height / spacing);
-      const sampler = document.createElement('canvas');
-      sampler.width = columns;
-      sampler.height = rows;
-      const samplerContext = sampler.getContext('2d');
-      const scale = Math.min(columns / source.width, rows / source.height) * 1.02;
-      const width = source.width * scale;
-      const height = source.height * scale;
-      samplerContext.fillStyle = '#fff';
-      samplerContext.fillRect(0, 0, columns, rows);
-      samplerContext.drawImage(source, (columns - width) / 2, (rows - height) * 0.3, width, height);
-      const pixels = samplerContext.getImageData(0, 0, columns, rows).data;
-
-      dots = [];
-      for (let row = 0; row < rows; row += 1) {
-        for (let column = 0; column < columns; column += 1) {
-          const darkness = 1 - pixels[(row * columns + column) * 4] / 255;
-          if (darkness <= 0.05) continue;
-          const x = (column + 0.5) * spacing;
-          const y = (row + 0.5) * spacing;
-          dots.push({ x, y, homeX: x, homeY: y, radius: darkness * spacing * 0.56, vx: 0, vy: 0 });
-        }
-      }
-    };
-
-    const draw = () => {
-      if (!isVisible) return;
-      time += 0.02;
-      context.clearRect(0, 0, canvas.width, canvas.height);
-      context.fillStyle = DOT_COLOR;
-      const radius = REPEL_RADIUS * ratio;
-      dots.forEach((dot) => {
-        const dx = dot.x - pointer.x;
-        const dy = dot.y - pointer.y;
-        const distanceSquared = dx * dx + dy * dy;
-        if (distanceSquared < radius * radius) {
-          const force = (1 - Math.sqrt(distanceSquared) / radius) * 5;
-          const angle = Math.atan2(dy, dx);
-          dot.vx += Math.cos(angle) * force;
-          dot.vy += Math.sin(angle) * force;
-        }
-        dot.vx += (dot.homeX - dot.x) * 0.06;
-        dot.vy += (dot.homeY - dot.y) * 0.06;
-        dot.vx *= 0.82;
-        dot.vy *= 0.82;
-        dot.x += dot.vx;
-        dot.y += dot.vy;
-        const pulse = 1 + 0.12 * Math.sin(time + dot.homeX * 0.02 + dot.homeY * 0.015);
-        context.beginPath();
-        context.arc(dot.x, dot.y, dot.radius * pulse, 0, Math.PI * 2);
-        context.fill();
-      });
-      requestAnimationFrame(draw);
-    };
-
-    source.onerror = () => card.classList.add('no-canvas');
-    source.onload = () => {
-      try {
-        context = canvas.getContext('2d');
-        buildDots();
-        addEventListener('resize', buildDots);
-        card.addEventListener('pointermove', (event) => {
-          const box = canvas.getBoundingClientRect();
-          pointer.x = (event.clientX - box.left) * ratio;
-          pointer.y = (event.clientY - box.top) * ratio;
-        });
-        card.addEventListener('pointerleave', () => {
-          pointer.x = -999;
-          pointer.y = -999;
-        });
-        new IntersectionObserver((entries) => {
-          isVisible = entries[0].isIntersecting;
-          if (isVisible) draw();
-        }).observe(card);
-      } catch {
-        card.classList.add('no-canvas');
-      }
-    };
-    source.src = 'assets/halftone.webp';
-  }
-
   renderCourses();
   const words = splitIntoWords();
   initReveal();
@@ -558,5 +507,4 @@
   initPointerEffects();
   initCompareSliders();
   initLightbox(initStagesScroller());
-  initHalftone();
 })();
