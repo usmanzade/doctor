@@ -1,75 +1,6 @@
 (() => {
-  const COURSES = [
-    {
-      year: '2020',
-      items: [{ title: 'Направленная костная регенерация', author: 'Евгений Барисов' }],
-    },
-    {
-      year: '2021',
-      items: [
-        {
-          title: 'Ошибки и алгоритмы обнаружения дополнительных корневых каналов',
-          author: 'Ирина Завьялова',
-        },
-        { title: 'Особенности изоляции при сильно разрушенных зубах', author: 'Иван Казадаев' },
-        { title: 'Керамические реставрации', author: 'Багир Мехтиев' },
-        { title: 'Дентальная фотография', author: 'Андрей Швецов' },
-        {
-          title: 'Важность точного воспроизведения в прямой реставрации фронтальной группы зубов',
-          author: 'Мария Бессонова',
-        },
-        { title: 'Удаление зубов: просто о сложном', author: 'Дадаш Омаров' },
-        { title: 'Антисептическая обработка каналов', author: 'Андрей Афанютин' },
-      ],
-    },
-    {
-      year: '2022',
-      items: [
-        {
-          title:
-            'Современные решения для эффективного выполнения реставрации зубов после эндодонтического лечения',
-          author: 'Евгения Дорофеева',
-        },
-        { title: 'Керамические виниры: от планирования до фиксации', author: 'Артур Лукьяненко' },
-        { title: 'Открытый синус-лифтинг без графта', author: 'Роман Юркевич' },
-        {
-          title: 'Различные методы устранения рецессий десны в области зубов',
-          author: 'Максим Лебедев',
-        },
-        { title: 'Пародонтальная карта', author: 'Раиса Обухова' },
-      ],
-    },
-    {
-      year: '2023',
-      items: [
-        { title: 'Протоколы костных аугментаций', author: 'Татьяна Ковалёва' },
-        { title: 'Направленная костная регенерация', author: 'Дильмурат Мирбакиев' },
-        { title: 'День INIBSA', author: 'Татьяна Бояркина' },
-        { title: 'Цифровая окклюзия и сплит-терапия', author: 'Пулат Кучкаров' },
-      ],
-    },
-    {
-      year: '2024',
-      items: [
-        {
-          title: 'Цифровое планирование. От фотографии до примерки mock-up',
-          author: 'Bend Stomatology',
-        },
-        { title: 'Ключи к успешной эндодонтии', author: 'Юлия Матухна' },
-        { title: 'Выдвигать или не выдвигать', author: 'Владимир Косолапов' },
-        { title: 'День Ivoclar', author: 'Алексей Бошмаков' },
-      ],
-    },
-    {
-      year: '2025',
-      items: [
-        { title: 'Эволюция дизайна препарирования', author: 'Константин Верзилов' },
-        { title: 'Базовый курс по имплантации', author: 'Александр Пагалин' },
-      ],
-    },
-  ];
-  const GALLERY_GAP = 28;
   const DRAG_THRESHOLD = 6;
+  const DRAG_SETTLE_MS = 700;
   const DOCK_HIDE_AFTER_SCROLL = 200;
   const DOCK_IDLE_MS = 3000;
   const DOCK_TAP_LOCK_MS = 2200;
@@ -80,20 +11,6 @@
   const $$ = (selector, root = document) => [...root.querySelectorAll(selector)];
   const clamp = (value, min = 0, max = 1) => Math.min(max, Math.max(min, value));
   const prefersReducedMotion = matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-  function renderCourses() {
-    $('#courses').innerHTML = COURSES.map(
-      ({ year, items }) => `
-        <div>
-          <h4>${year}</h4>
-          <ul>${items.map(({ title, author }) => `<li><b>«${title}»</b>${author}</li>`).join('')}</ul>
-        </div>`,
-    ).join('');
-    $('#courses-count').dataset.countTo = COURSES.reduce(
-      (total, { items }) => total + items.length,
-      0,
-    );
-  }
 
   function splitIntoWords() {
     return $$('.word-light').flatMap((element) => {
@@ -125,7 +42,7 @@
           if (!entry.isIntersecting) return;
           entry.target.classList.add('is-visible');
           observer.unobserve(entry.target);
-          if (entry.target.dataset.countTo) animateCount(entry.target);
+          if (entry.target.dataset.countTo && !prefersReducedMotion) animateCount(entry.target);
         });
       },
       { threshold: 0.15, rootMargin: '0px 0px -6% 0px' },
@@ -139,9 +56,9 @@
         observer.unobserve(element);
       });
     }, 60);
-    if (prefersReducedMotion) {
+    if (!prefersReducedMotion) {
       $$('[data-count-to]').forEach((element) => {
-        element.textContent = element.dataset.countTo;
+        element.textContent = '0';
       });
     }
   }
@@ -155,7 +72,10 @@
     let dragStartX = 0;
     let dragStartScroll = 0;
     let dragDistance = 0;
+    let settleTimer = 0;
 
+    const figures = $$('figure', scroller);
+    const slideOffsets = () => figures.map((figure) => figure.offsetLeft - figures[0].offsetLeft);
     const updateControls = () => {
       const maxScroll = scroller.scrollWidth - scroller.clientWidth;
       const visibleShare = (scroller.scrollLeft + scroller.clientWidth) / scroller.scrollWidth;
@@ -163,7 +83,7 @@
       previousButton.disabled = scroller.scrollLeft < 4;
       nextButton.disabled = scroller.scrollLeft > maxScroll - 4;
     };
-    const stepWidth = () => $('figure', scroller).offsetWidth + GALLERY_GAP;
+    const stepWidth = () => slideOffsets()[1];
     const scrollByStep = (direction) =>
       scroller.scrollBy({ left: direction * stepWidth(), behavior: 'smooth' });
 
@@ -176,6 +96,7 @@
     scroller.addEventListener('pointerdown', (event) => {
       dragDistance = 0;
       if (event.pointerType !== 'mouse' || event.button) return;
+      clearTimeout(settleTimer);
       isDragging = true;
       dragStartX = event.clientX;
       dragStartScroll = scroller.scrollLeft;
@@ -187,9 +108,22 @@
       dragDistance = Math.max(dragDistance, Math.abs(event.clientX - dragStartX));
       scroller.scrollLeft = dragStartScroll - (event.clientX - dragStartX);
     });
+    const settleOnSlide = () => {
+      const offsets = slideOffsets();
+      const left =
+        scroller.scrollLeft > dragStartScroll
+          ? offsets.find((offset) => offset >= scroller.scrollLeft)
+          : offsets.filter((offset) => offset <= scroller.scrollLeft).pop();
+      scroller.scrollTo({
+        left: left ?? scroller.scrollWidth,
+        behavior: prefersReducedMotion ? 'auto' : 'smooth',
+      });
+    };
     const stopDragging = () => {
+      if (!isDragging) return;
       isDragging = false;
-      scroller.classList.remove('is-dragging');
+      if (dragDistance > DRAG_THRESHOLD) settleOnSlide();
+      settleTimer = setTimeout(() => scroller.classList.remove('is-dragging'), DRAG_SETTLE_MS);
     };
     scroller.addEventListener('pointerup', stopDragging);
     scroller.addEventListener('pointercancel', stopDragging);
@@ -500,7 +434,6 @@
     });
   }
 
-  renderCourses();
   const words = splitIntoWords();
   initReveal();
   initScrollEffects(words);

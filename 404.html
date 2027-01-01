@@ -1,12 +1,30 @@
 <!doctype html>
-<html lang="ru">
+<html lang="ru" data-theme="light">
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width,initial-scale=1" />
     <meta name="robots" content="noindex" />
+    <meta name="theme-color" content="#f6f1e9" />
     <title>Страница не найдена</title>
+    <script src="/doctor/theme.js"></script>
     <link rel="icon" href="/doctor/assets/favicon.svg" type="image/svg+xml" />
     <style>
+      :root {
+        color-scheme: light;
+        --background: #f6f1e9;
+        --glow: #fbf8f3;
+        --text: #1d1a16;
+        --muted: #5f584e;
+        --accent: #8f6414;
+      }
+      :root[data-theme='dark'] {
+        color-scheme: dark;
+        --background: #0b0a09;
+        --glow: #17140f;
+        --text: #f3efe8;
+        --muted: #a39d93;
+        --accent: #e4c9a0;
+      }
       * {
         box-sizing: border-box;
         margin: 0;
@@ -17,8 +35,8 @@
         place-items: center;
         text-align: center;
         padding: 24px;
-        background: radial-gradient(ellipse at 50% 40%, #fbf8f3, #f6f1e9 70%);
-        color: #1d1a16;
+        background: radial-gradient(ellipse at 50% 40%, var(--glow), var(--background) 70%);
+        color: var(--text);
         font:
           400 16px/1.6 system-ui,
           -apple-system,
@@ -29,7 +47,7 @@
       .sg {
         height: 54px;
         width: auto;
-        color: #8f6414;
+        color: var(--accent);
         margin-bottom: 28px;
       }
       b {
@@ -39,7 +57,7 @@
         letter-spacing: -0.06em;
         font-weight: 800;
         color: transparent;
-        -webkit-text-stroke: 1px #8f6414;
+        -webkit-text-stroke: 1px var(--accent);
       }
       h1 {
         font-size: clamp(1.4rem, 4vw, 2.2rem);
@@ -47,7 +65,7 @@
         letter-spacing: -0.02em;
       }
       p {
-        color: #5f584e;
+        color: var(--muted);
         max-width: 38ch;
         margin: 0 auto;
       }
@@ -56,16 +74,16 @@
         margin-top: 30px;
         padding: 0.9em 1.8em;
         border-radius: 99px;
-        background: #1d1a16;
-        color: #f6f1e9;
+        background: var(--text);
+        color: var(--background);
         font-weight: 650;
         text-decoration: none;
       }
       a:hover {
-        background: #8f6414;
+        background: var(--accent);
       }
       a:focus-visible {
-        outline: 2px solid #8f6414;
+        outline: 2px solid var(--accent);
         outline-offset: 4px;
       }
     </style>

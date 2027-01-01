@@ -22,20 +22,6 @@
     <meta name="twitter:card" content="summary_large_image" />
     <meta name="twitter:image" content="https://usmanzade.github.io/doctor/assets/og.jpg" />
     <script src="theme.js"></script>
-    <noscript>
-      <style>
-        [data-reveal],
-        [data-reveal-slide],
-        .reveal-line > span {
-          opacity: 1;
-          transform: none;
-        }
-        .image-frame,
-        .signature {
-          clip-path: none;
-        }
-      </style>
-    </noscript>
     <link rel="icon" href="assets/favicon.svg" type="image/svg+xml" />
     <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png" />
     <link rel="apple-touch-icon" href="assets/apple-touch-icon.png" />
@@ -47,24 +33,25 @@
       crossorigin
     />
     <link rel="stylesheet" href="styles.css" />
-    <noscript
-      ><style>
+    <noscript>
+      <style>
         [data-reveal],
-        [data-reveal-lines] .reveal-line > span,
-        .image-frame {
-          opacity: 1 !important;
-          transform: none !important;
-          clip-path: none !important;
+        [data-reveal-slide],
+        .reveal-line > span {
+          opacity: 1;
+          transform: none;
         }
-      </style></noscript
-    >
+        .image-frame {
+          clip-path: none;
+        }
+      </style>
+    </noscript>
     <script type="application/ld+json">
       {
         "@context": "https://schema.org",
-        "@type": "Physician",
+        "@type": "Person",
         "url": "https://usmanzade.github.io/doctor/",
         "name": "Мухаммадсоли Усманов",
-        "medicalSpecialty": "Dentistry",
         "jobTitle": "Стоматолог-ортопед, гнатолог",
         "address": {
           "@type": "PostalAddress",
@@ -104,7 +91,6 @@
           <button
             class="theme-toggle theme-toggle-header"
             type="button"
-            aria-pressed="false"
             aria-label="Включить тёмную тему"
           >
             <svg class="icon-moon" viewBox="0 0 24 24" aria-hidden="true">
@@ -129,7 +115,7 @@
             class="portrait-light"
             src="assets/portrait.webp"
             srcset="assets/portrait-s.webp 640w, assets/portrait.webp 1024w"
-            sizes="(max-width:860px) 62vw, 640px"
+            sizes="(max-width:860px) 62vw, min(50vw, 1000px, 90vh)"
             alt="Мухаммадсоли Усманов, стоматолог-ортопед"
             fetchpriority="high"
           />
@@ -137,8 +123,9 @@
             class="portrait-dark"
             src="assets/portrait-dark.webp"
             srcset="assets/portrait-dark-s.webp 640w, assets/portrait-dark.webp 1024w"
-            sizes="(max-width:860px) 62vw, 640px"
+            sizes="(max-width:860px) 62vw, min(50vw, 1000px, 90vh)"
             alt="Мухаммадсоли Усманов, стоматолог-ортопед"
+            loading="lazy"
           />
         </div>
         <div class="container hero-content">
@@ -443,12 +430,9 @@
             </p>
           </div>
           <div class="stats" data-reveal>
-            <div><b data-count-to="4">0</b><span>этапа образования</span></div>
-            <div>
-              <b data-count-to="23" id="courses-count">0</b
-              ><span>курсов повышения квалификации</span>
-            </div>
-            <div><b data-count-to="2023">0</b><span>год начала клинической практики</span></div>
+            <div><b data-count-to="4">4</b><span>этапа образования</span></div>
+            <div><b data-count-to="23">23</b><span>курсов повышения квалификации</span></div>
+            <div><b data-count-to="2023">2023</b><span>год начала клинической практики</span></div>
           </div>
           <details class="accordion" open data-reveal>
             <summary>Образование <small>4 этапа обучения</small></summary>
@@ -491,7 +475,80 @@
           </details>
           <details class="accordion" data-reveal>
             <summary>Курсы повышения квалификации <small>По годам</small></summary>
-            <div id="courses"></div>
+            <div id="courses">
+              <div>
+                <h3>2020</h3>
+                <ul>
+                  <li><b>«Направленная костная регенерация»</b>Евгений Барисов</li>
+                </ul>
+              </div>
+              <div>
+                <h3>2021</h3>
+                <ul>
+                  <li>
+                    <b>«Ошибки и алгоритмы обнаружения дополнительных корневых каналов»</b>Ирина
+                    Завьялова
+                  </li>
+                  <li><b>«Особенности изоляции при сильно разрушенных зубах»</b>Иван Казадаев</li>
+                  <li><b>«Керамические реставрации»</b>Багир Мехтиев</li>
+                  <li><b>«Дентальная фотография»</b>Андрей Швецов</li>
+                  <li>
+                    <b
+                      >«Важность точного воспроизведения в прямой реставрации фронтальной группы
+                      зубов»</b
+                    >Мария Бессонова
+                  </li>
+                  <li><b>«Удаление зубов: просто о сложном»</b>Дадаш Омаров</li>
+                  <li><b>«Антисептическая обработка каналов»</b>Андрей Афанютин</li>
+                </ul>
+              </div>
+              <div>
+                <h3>2022</h3>
+                <ul>
+                  <li>
+                    <b
+                      >«Современные решения для эффективного выполнения реставрации зубов после
+                      эндодонтического лечения»</b
+                    >Евгения Дорофеева
+                  </li>
+                  <li><b>«Керамические виниры: от планирования до фиксации»</b>Артур Лукьяненко</li>
+                  <li><b>«Открытый синус-лифтинг без графта»</b>Роман Юркевич</li>
+                  <li>
+                    <b>«Различные методы устранения рецессий десны в области зубов»</b>Максим
+                    Лебедев
+                  </li>
+                  <li><b>«Пародонтальная карта»</b>Раиса Обухова</li>
+                </ul>
+              </div>
+              <div>
+                <h3>2023</h3>
+                <ul>
+                  <li><b>«Протоколы костных аугментаций»</b>Татьяна Ковалёва</li>
+                  <li><b>«Направленная костная регенерация»</b>Дильмурат Мирбакиев</li>
+                  <li><b>«День INIBSA»</b>Татьяна Бояркина</li>
+                  <li><b>«Цифровая окклюзия и сплит-терапия»</b>Пулат Кучкаров</li>
+                </ul>
+              </div>
+              <div>
+                <h3>2024</h3>
+                <ul>
+                  <li>
+                    <b>«Цифровое планирование. От фотографии до примерки mock-up»</b>Bend
+                    Stomatology
+                  </li>
+                  <li><b>«Ключи к успешной эндодонтии»</b>Юлия Матухна</li>
+                  <li><b>«Выдвигать или не выдвигать»</b>Владимир Косолапов</li>
+                  <li><b>«День Ivoclar»</b>Алексей Бошмаков</li>
+                </ul>
+              </div>
+              <div>
+                <h3>2025</h3>
+                <ul>
+                  <li><b>«Эволюция дизайна препарирования»</b>Константин Верзилов</li>
+                  <li><b>«Базовый курс по имплантации»</b>Александр Пагалин</li>
+                </ul>
+              </div>
+            </div>
           </details>
         </div>
       </section>
@@ -752,7 +809,6 @@
     <button
       class="theme-toggle theme-fab"
       type="button"
-      aria-pressed="false"
       aria-label="Включить тёмную тему"
       title="Сменить тему"
     >

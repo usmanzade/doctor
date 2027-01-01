@@ -748,9 +748,12 @@ time {
   margin-bottom: 1.5rem;
 }
 
-#courses h4 {
+#courses h3 {
   color: var(--accent);
   font-size: 1.1rem;
+  font-weight: 700;
+  line-height: inherit;
+  letter-spacing: normal;
   margin-bottom: 0.5rem;
 }
 
@@ -1284,7 +1287,7 @@ footer a:hover {
   left: 0;
   right: 0;
   text-align: center;
-  color: var(--muted);
+  color: #a39d93;
   margin: 0;
 }
 
@@ -1321,15 +1324,11 @@ footer a:hover {
 
 [data-reveal-slide] {
   opacity: 0;
-  transform: translateX(72px);
-  transition:
-    opacity 0.9s var(--ease),
-    transform 0.9s var(--ease);
+  transition: opacity 0.9s var(--ease);
 }
 
 [data-reveal-slide].is-visible {
   opacity: 1;
-  transform: none;
 }
 
 #mobile-dock a {
@@ -1940,6 +1939,27 @@ summary {
     padding-left: 1em;
   }
 
+  .header-inner,
+  .header-actions {
+    gap: 8px;
+  }
+
+  .header-inner .signature {
+    height: 42px;
+  }
+
+  .button.button-small {
+    padding-inline: 1.1em;
+  }
+
+  summary {
+    gap: 8px;
+  }
+
+  .faq-item summary {
+    font-size: 0.95rem;
+  }
+
   .role {
     font-size: 0.95rem;
     letter-spacing: 0.02em;
@@ -2019,6 +2039,5 @@ summary {
 
   [data-reveal-slide] {
     opacity: 1;
-    transform: none;
   }
 }
